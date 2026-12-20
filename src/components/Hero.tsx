@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowRight, Cloud, LockKeyhole, Sparkles } from 'lucide-react'
+import { AuroraBackground } from './AuroraBackground'
 import BlurText from './reactbits/BlurText'
 import { SectionLabel } from './SectionLabel'
 
@@ -15,6 +16,7 @@ function HeroPillars() {
 export function Hero() {
   return (
     <section className="hero section-wrap" aria-labelledby="hero-title">
+      <AuroraBackground />
       <div className="hero-copy">
         <SectionLabel>ТЕХНОЛОГИИ С ПОНЯТНОЙ ЦЕЛЬЮ</SectionLabel>
         <h1 className="sr-only" id="hero-title">Технологии, которые двигают бизнес вперёд</h1>
