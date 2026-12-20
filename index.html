@@ -1627,6 +1627,26 @@
             const loginError = document.getElementById('login-error');
             const signupError = document.getElementById('signup-error');
             
+            function readStoredJson(key, fallback) {
+                try {
+                    const value = localStorage.getItem(key);
+                    const parsed = value === null ? fallback : JSON.parse(value);
+                    if (key === 'currentUser') {
+                        return parsed && typeof parsed.username === 'string' ? parsed : null;
+                    }
+                    return parsed;
+                } catch (error) {
+                    return fallback;
+                }
+            }
+
+            function readStoredArray(key) {
+                const value = readStoredJson(key, []);
+                return Array.isArray(value)
+                    ? value.filter(item => item && typeof item === 'object' && !Array.isArray(item))
+                    : [];
+            }
+
             // Registered usernames
             const registeredUsernames = new Set(['admin', 'support', 'moderator', 'alex', 'maria', 'techguru']);
             
@@ -1638,13 +1658,13 @@
             }
             
             // Load current user from localStorage
-            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const currentUser = readStoredJson('currentUser', null);
             if (currentUser) {
                 updateHeader(currentUser);
             }
             
             // Load forum posts from localStorage
-            const savedPosts = JSON.parse(localStorage.getItem('forumPosts')) || [];
+            const savedPosts = readStoredArray('forumPosts');
             savedPosts.forEach(post => {
                 addPostToForum(post);
             });
@@ -1794,7 +1814,7 @@
                 }
                 
                 // Simulate login (in a real app, this would be a server request)
-                const users = JSON.parse(localStorage.getItem('users')) || [];
+                const users = readStoredArray('users');
                 const user = users.find(u => u.username === username && u.password === password);
                 
                 if (user) {
@@ -1840,7 +1860,7 @@
                 }
                 
                 // Check if username is taken
-                const users = JSON.parse(localStorage.getItem('users')) || [];
+                const users = readStoredArray('users');
                 if (users.some(u => u.username === username)) {
                     signupError.textContent = 'Имя пользователя уже занято';
                     signupError.style.display = 'block';
@@ -1866,9 +1886,10 @@
             function updateHeader(user) {
                 if (user) {
                     authButtons.innerHTML = `
-                        <div class="user-greeting">Привет, ${user.username}!</div>
+                        <div class="user-greeting"></div>
                         <button class="logout-btn" id="logout-btn">Выйти</button>
                     `;
+                    authButtons.querySelector('.user-greeting').textContent = `Привет, ${user.username}!`;
                     document.getElementById('logout-btn').addEventListener('click', logout);
                 } else {
                     authButtons.innerHTML = `
@@ -1930,7 +1951,7 @@
             });
             
             function filterPosts(category) {
-                const allPosts = JSON.parse(localStorage.getItem('forumPosts')) || [];
+                const allPosts = readStoredArray('forumPosts');
                 let filteredPosts = allPosts;
                 
                 if (category !== 'all') {
@@ -1950,7 +1971,7 @@
                 const category = postCategory.value;
                 
                 // If user is logged in, use their username
-                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                const currentUser = readStoredJson('currentUser', null);
                 if (currentUser) {
                     username = currentUser.username;
                 }
@@ -1990,7 +2011,7 @@
                 addPostToForum(post);
                 
                 // Save post to localStorage
-                const posts = JSON.parse(localStorage.getItem('forumPosts')) || [];
+                const posts = readStoredArray('forumPosts');
                 posts.unshift(post);
                 localStorage.setItem('forumPosts', JSON.stringify(posts));
                 
@@ -2005,59 +2026,71 @@
             });
             
             function addPostToForum(post) {
-                const postElement = document.createElement('div');
-                postElement.className = 'post';
-                postElement.dataset.id = post.id;
-                
+                if (!post || typeof post !== 'object') return;
+
+                const author = typeof post.author === 'string' ? post.author : 'Аноним';
+                const content = typeof post.content === 'string' ? post.content : '';
+                const timestamp = typeof post.timestamp === 'string' ? post.timestamp : '';
                 const categoryText = {
                     help: 'Помощь',
                     chat: 'Общение',
                     interaction: 'Взаимодействие'
                 };
-                
-                // Current forum name
+
+                const postElement = document.createElement('div');
+                postElement.className = 'post';
+                postElement.dataset.id = String(post.id ?? '');
+
+                const header = document.createElement('div');
+                header.className = 'post-header';
+                const avatar = document.createElement('div');
+                avatar.className = 'post-avatar';
+                avatar.style.backgroundColor = getRandomColor();
+                avatar.textContent = author.charAt(0).toUpperCase() || '?';
+                const authorElement = document.createElement('div');
+                authorElement.className = 'post-author';
+                authorElement.textContent = author;
+                const timeElement = document.createElement('div');
+                timeElement.className = 'post-time';
+                timeElement.textContent = timestamp;
+                header.append(avatar, authorElement, timeElement);
+
+                const contentElement = document.createElement('div');
+                contentElement.className = 'post-content';
+                contentElement.textContent = content;
+                const categoryElement = document.createElement('div');
+                categoryElement.className = 'post-category';
+                categoryElement.append(document.createTextNode('Категория: '));
+                const categoryLabel = document.createElement('span');
+                categoryLabel.textContent = categoryText[post.category] || 'Другое';
+                categoryElement.appendChild(categoryLabel);
+                postElement.append(header, contentElement, categoryElement);
+
                 const currentForumName = usernameInput.value.trim();
-                // Current logged in user
-                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-                
-                // Determine if the current user can delete this post
-                let canDelete = false;
-                if (currentForumName === post.author) {
-                    canDelete = true;
-                } else if (currentUser && currentUser.username === post.userId) {
-                    canDelete = true;
-                }
-                
-                postElement.innerHTML = `
-                    <div class="post-header">
-                        <div class="post-avatar" style="background-color: ${getRandomColor()}">${post.author.charAt(0).toUpperCase()}</div>
-                        <div class="post-author">${post.author}</div>
-                        <div class="post-time">${post.timestamp}</div>
-                    </div>
-                    <div class="post-content">${post.content}</div>
-                    <div class="post-category">Категория: <span>${categoryText[post.category]}</span></div>
-                    ${canDelete ? `<button class="delete-post-btn"><i class="fas fa-trash"></i></button>` : ''}
-                `;
-                
-                // Add delete functionality if applicable
-                const deleteBtn = postElement.querySelector('.delete-post-btn');
-                if (deleteBtn) {
+                const currentUser = readStoredJson('currentUser', null);
+                const canDelete = currentForumName === author ||
+                    (currentUser && currentUser.username === post.userId);
+
+                if (canDelete) {
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'delete-post-btn';
+                    deleteBtn.type = 'button';
+                    deleteBtn.setAttribute('aria-label', 'Удалить пост');
+                    deleteBtn.innerHTML = '<i class="fas fa-trash" aria-hidden="true"></i>';
                     deleteBtn.addEventListener('click', function() {
                         if (confirm('Вы уверены, что хотите удалить этот пост?')) {
-                            // Remove from DOM
                             postElement.remove();
-                            
-                            // Remove from localStorage
-                            const posts = JSON.parse(localStorage.getItem('forumPosts')) || [];
-                            const updatedPosts = posts.filter(p => p.id !== post.id);
+                            const posts = readStoredArray('forumPosts');
+                            const updatedPosts = posts.filter(item => item.id !== post.id);
                             localStorage.setItem('forumPosts', JSON.stringify(updatedPosts));
                         }
                     });
+                    postElement.appendChild(deleteBtn);
                 }
-                
+
                 forumPosts.appendChild(postElement);
             }
-            
+
             // Initialize with sample posts
             if (savedPosts.length === 0) {
                 const sampleDate = new Date();
