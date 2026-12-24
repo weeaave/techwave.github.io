@@ -24,8 +24,12 @@
 
 html {
   overflow-x: clip;
-  scroll-behavior: smooth;
   scroll-padding-top: 88px;
+}
+
+/* Lenis handles anchor scrolling once hydrated; keep native smooth scroll as fallback. */
+html:not(.lenis) {
+  scroll-behavior: smooth;
 }
 
 body {

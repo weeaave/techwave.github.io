@@ -7,8 +7,11 @@ import { Hero } from './components/Hero'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
 import { Solutions } from './components/Solutions'
+import { useSmoothScroll } from './hooks/useSmoothScroll'
 
 function App() {
+  useSmoothScroll()
+
   return (
     <MotionConfig reducedMotion="user">
       <SiteHeader />
