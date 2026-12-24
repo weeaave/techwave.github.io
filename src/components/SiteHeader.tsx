@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight } from 'lucide-react'
 import { Brand } from './Brand'
 
 const links = [
@@ -10,10 +10,30 @@ const links = [
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
   const closeMenu = () => setMenuOpen(false)
 
+  useEffect(() => {
+    if (!menuOpen) return
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+
+    function handlePointerDown(event: PointerEvent) {
+      if (!headerRef.current?.contains(event.target as Node)) setMenuOpen(false)
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('pointerdown', handlePointerDown)
+    }
+  }, [menuOpen])
+
   return (
-    <header className="site-header">
+    <header className="site-header" ref={headerRef}>
       <a href="#top" aria-label="TechWave — на главную">
         <Brand />
       </a>
@@ -26,7 +46,11 @@ export function SiteHeader() {
         aria-controls="primary-nav"
         onClick={() => setMenuOpen((open) => !open)}
       >
-        {menuOpen ? <X /> : <Menu />}
+        <span className="menu-icon" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
       </button>
 
       <nav id="primary-nav" className={menuOpen ? 'nav nav-open' : 'nav'} aria-label="Основная навигация">
