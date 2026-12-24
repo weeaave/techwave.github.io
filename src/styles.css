@@ -168,7 +168,6 @@ textarea:focus-visible {
   min-height: 574px;
   padding-top: 86px;
   padding-bottom: 90px;
-  overflow: hidden;
 }
 
 .hero-atmosphere {
@@ -923,79 +922,56 @@ textarea:focus-visible {
   }
 
   .nav {
-    position: absolute;
-    top: 67px;
-    right: 0;
-    left: 0;
+    display: none;
+  }
+
+  /* Rendered via portal so its backdrop blur can sample the page under the header. */
+  .mobile-nav {
+    position: fixed;
+    top: 74px;
+    right: 16px;
+    left: 16px;
+    z-index: 60;
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 0;
     padding: 12px 18px 18px;
     border: 1px solid rgba(131, 173, 188, 0.23);
     border-radius: 23px;
-    background: rgba(8, 18, 28, 0.88);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
-    -webkit-backdrop-filter: blur(22px);
-    backdrop-filter: blur(22px);
-    visibility: hidden;
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(-10px) scale(0.97);
+    background: rgba(8, 18, 28, 0.72);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    backdrop-filter: blur(24px) saturate(140%);
     transform-origin: top right;
-    transition:
-      opacity 0.2s ease,
-      transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0s linear 0.26s;
   }
 
-  .nav > a {
+  .mobile-nav > a {
     display: flex;
     align-items: center;
     min-height: 44px;
-    opacity: 0;
-    transform: translateY(-6px);
-    transition:
-      opacity 0.2s ease,
-      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-      color 0.2s ease;
+    color: #b1bfca;
+    font-size: 13px;
+    text-decoration: none;
+    transition: color 0.2s ease, border-color 0.2s ease;
   }
 
-  .nav .nav-cta {
+  .mobile-nav > a:hover {
+    color: var(--teal);
+  }
+
+  .mobile-nav .nav-cta {
     justify-content: space-between;
     margin: 7px 0 0;
+    padding: 10px 14px;
+    border: 1px solid #314858;
+    border-radius: 999px;
+    color: var(--ink);
+    font-weight: 600;
   }
 
-  .nav-open {
-    visibility: visible;
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateY(0) scale(1);
-    transition:
-      opacity 0.22s ease,
-      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0s;
-  }
-
-  .nav-open > a {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  .nav-open > a:nth-child(1) {
-    transition-delay: 0.06s, 0.06s, 0s;
-  }
-
-  .nav-open > a:nth-child(2) {
-    transition-delay: 0.11s, 0.11s, 0s;
-  }
-
-  .nav-open > a:nth-child(3) {
-    transition-delay: 0.16s, 0.16s, 0s;
-  }
-
-  .nav-open > a:nth-child(4) {
-    transition-delay: 0.21s, 0.21s, 0s;
+  .mobile-nav .nav-cta:hover {
+    border-color: var(--teal);
+    color: var(--teal);
   }
 
   .hero {
