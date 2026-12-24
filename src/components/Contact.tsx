@@ -1,36 +1,42 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { ArrowRight, Check, Code2 } from 'lucide-react'
+import { saveDemoRequest } from '../firebase'
 import { Reveal } from './Reveal'
 import { SectionLabel } from './SectionLabel'
 
-type RequestStatus = 'idle' | 'sending' | 'sent'
+type RequestStatus = 'idle' | 'sending' | 'sent' | 'error'
 
 function ContactForm() {
   const [status, setStatus] = useState<RequestStatus>('idle')
-  const timer = useRef<number | null>(null)
 
-  useEffect(() => () => {
-    if (timer.current !== null) window.clearTimeout(timer.current)
-  }, [])
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const formElement = event.currentTarget
+    const form = new FormData(formElement)
     setStatus('sending')
-    timer.current = window.setTimeout(() => {
+    try {
+      await saveDemoRequest({
+        name: String(form.get('name') ?? '').trim(),
+        email: String(form.get('email') ?? '').trim(),
+        message: String(form.get('message') ?? '').trim(),
+      })
       formElement.reset()
       setStatus('sent')
-    }, 600)
+    } catch (error) {
+      console.error('Demo request failed', error)
+      setStatus('error')
+    }
   }
 
   return (
-    <form className="contact-form" onSubmit={handleSubmit} onChange={() => status === 'sent' && setStatus('idle')}>
+    <form className="contact-form" onSubmit={handleSubmit} onChange={() => status === 'error' && setStatus('idle')}>
       <label>Ваше имя<input name="name" autoComplete="name" placeholder="Как к вам обращаться" required maxLength={80} /></label>
       <label>Рабочая почта<input name="email" type="email" autoComplete="email" placeholder="name@company.com" required maxLength={160} /></label>
       <label>Что хотите изменить?<textarea name="message" placeholder="Коротко опишите задачу" rows={3} required maxLength={1200} /></label>
       <button className="button button-dark" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Отправляем…' : 'Отправить демо-заявку'} <ArrowRight size={17} /></button>
       <p className={`form-feedback ${status}`} aria-live="polite">
-        {status === 'sent' && <><Check size={15} /> Это демо-форма: данные никуда не отправлены и не сохранены.</>}
+        {status === 'sent' && <><Check size={15} /> Заявка отправлена. Это демонстрация; ответа на неё не будет.</>}
+        {status === 'error' && 'Не удалось отправить заявку. Попробуйте ещё раз чуть позже.'}
       </p>
     </form>
   )
@@ -42,7 +48,7 @@ export function Contact() {
       <Reveal className="contact-copy">
         <SectionLabel>СЛЕДУЮЩИЙ ШАГ</SectionLabel>
         <h2 id="contact-title">Есть задача?<br /><span>Давайте разберём.</span></h2>
-        <p>Расскажите, что хотите улучшить. Это демонстрационная форма: она показывает сценарий обращения, но не отправляет и не сохраняет данные.</p>
+        <p>Расскажите, что хотите улучшить. Форма работает в демонстрационном режиме: данные не обрабатываются как реальные обращения.</p>
         <div className="contact-aside"><Code2 size={17} /><span>Без обязательств. Сначала — понять задачу.</span></div>
       </Reveal>
       <Reveal delay={0.12}>

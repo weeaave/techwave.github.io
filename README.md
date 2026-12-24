@@ -9,13 +9,23 @@ npm install
 npm run dev
 ```
 
-## Demo form
+## Firebase demo connection
 
-The contact form is a front-end demo only. Submitting it briefly shows a sending state, then confirms that the data was not sent or stored anywhere. No backend or database is connected.
+The app uses the supplied Firebase project `techwave-demo-cc` for Analytics and Firestore. The contact form writes demo requests to the `demoRequests` collection after anonymous Firebase sign-in. No real customer data should be submitted.
+
+Enable **Anonymous** under Firebase Authentication → Sign-in method and create a Cloud Firestore database in the Firebase console. Then publish `firestore.rules` from the Firebase console or with Firebase CLI. The app reports a generic send error if these services or permissions are unavailable.
+
+```sh
+npx firebase-tools login
+npx firebase-tools use techwave-demo-cc
+npx firebase-tools deploy --only firestore:rules
+```
+
+The Firebase web configuration is public client configuration. Firestore rules, not the web API key, control database access.
 
 ## Analytics
 
-The app includes `@vercel/analytics` (Web Analytics for Vercel). The `<Analytics />` component is rendered in `src/App.tsx`; page views are collected automatically once the site is deployed on Vercel with Web Analytics enabled in the project dashboard.
+The app also includes `@vercel/analytics` (Web Analytics for Vercel). The `<Analytics />` component is rendered in `src/App.tsx`; page views are collected automatically once the site is deployed on Vercel with Web Analytics enabled in the project dashboard.
 
 ## Deployment
 
