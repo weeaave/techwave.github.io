@@ -1,4 +1,6 @@
+import { motion } from 'motion/react'
 import { ArrowUpRight, Cloud, ShieldCheck, Sparkles } from 'lucide-react'
+import { Reveal } from './Reveal'
 import { SectionLabel } from './SectionLabel'
 
 const services = [
@@ -7,18 +9,45 @@ const services = [
   { icon: Sparkles, index: '03', title: 'AI и автоматизация', copy: 'Убираем повторяющиеся задачи и превращаем данные в понятные решения для бизнеса.' },
 ]
 
-function ServiceCard({ icon: Icon, index, title, copy }: (typeof services)[number]) {
-  return <article className="service-card"><div className="card-top"><span>{index} / 03</span><Icon size={21} strokeWidth={1.7} /></div><h3>{title}</h3><p>{copy}</p><a href="#contact" aria-label={`Обсудить: ${title}`}><ArrowUpRight size={18} /></a></article>
+function ServiceCard({ icon: Icon, index, title, copy, order }: (typeof services)[number] & { order: number }) {
+  return (
+    <motion.article
+      className="service-card"
+      initial={{ opacity: 0, y: 36 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -6, transition: { duration: 0.25, ease: 'easeOut' } }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.65, delay: order * 0.1, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <div className="card-top">
+        <span>{index} / 03</span>
+        <span className="card-icon"><Icon size={22} strokeWidth={1.7} /></span>
+      </div>
+      <h3>{title}</h3>
+      <p>{copy}</p>
+      <a href="#contact" aria-label={`Обсудить: ${title}`}><ArrowUpRight size={18} /></a>
+    </motion.article>
+  )
 }
 
 function ServiceGrid() {
-  return <div className="service-grid">{services.map((service) => <ServiceCard key={service.index} {...service} />)}</div>
+  return (
+    <div className="service-grid">
+      {services.map((service, index) => <ServiceCard key={service.index} {...service} order={index} />)}
+    </div>
+  )
 }
 
 export function Solutions() {
   return (
     <section className="solutions section-wrap" id="solutions" aria-labelledby="solutions-title">
-      <div className="section-heading"><div><SectionLabel>ЧТО МЫ ДЕЛАЕМ</SectionLabel><h2 id="solutions-title">Сложное —<br /><span>в рабочее.</span></h2></div><p>Не внедряем технологии ради технологий. Находим точку, где они снимают нагрузку, сокращают риск или открывают новый путь.</p></div>
+      <Reveal className="section-heading">
+        <div>
+          <SectionLabel>ЧТО МЫ ДЕЛАЕМ</SectionLabel>
+          <h2 id="solutions-title">Сложное —<br /><span>в рабочее.</span></h2>
+        </div>
+        <p>Не внедряем технологии ради технологий. Находим точку, где они снимают нагрузку, сокращают риск или открывают новый путь.</p>
+      </Reveal>
       <ServiceGrid />
     </section>
   )
