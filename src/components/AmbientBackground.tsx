@@ -2,19 +2,14 @@ import { motion, useReducedMotion } from 'motion/react'
 
 const orbs = [
   {
-    className: 'ambient-orb ambient-orb--one',
-    animate: { x: [0, 46, -22, 0], y: [0, -30, 22, 0], scale: [1, 1.08, 0.96, 1] },
-    duration: 19,
+    className: 'ambient-orb ambient-orb--teal',
+    duration: 18,
+    drift: { x: [0, 32, 0], y: [0, -20, 0] },
   },
   {
-    className: 'ambient-orb ambient-orb--two',
-    animate: { x: [0, -38, 26, 0], y: [0, 26, -22, 0], scale: [1, 0.94, 1.06, 1] },
-    duration: 23,
-  },
-  {
-    className: 'ambient-orb ambient-orb--three',
-    animate: { x: [0, 24, -28, 0], y: [0, -20, 14, 0], scale: [1, 1.05, 0.95, 1] },
-    duration: 27,
+    className: 'ambient-orb ambient-orb--blue',
+    duration: 24,
+    drift: { x: [0, -28, 0], y: [0, 18, 0] },
   },
 ]
 
@@ -23,12 +18,12 @@ export function AmbientBackground() {
 
   return (
     <div className="ambient-background" aria-hidden="true">
-      {orbs.map((orb) => (
+      {orbs.map(({ className, duration, drift }) => (
         <motion.span
-          key={orb.className}
-          className={orb.className}
-          animate={reduceMotion ? undefined : orb.animate}
-          transition={{ duration: orb.duration, repeat: Infinity, ease: 'easeInOut' }}
+          key={className}
+          className={className}
+          animate={reduceMotion ? undefined : drift}
+          transition={{ duration, repeat: Infinity, ease: 'easeInOut' }}
         />
       ))}
     </div>

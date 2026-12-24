@@ -1,6 +1,6 @@
 # TechWave Demo
 
-React landing page concept for TechWave. This is a demonstration project, not a real commercial product. Prices, company claims, and service descriptions from the previous static mockup were removed; the page now presents a product concept without invented customer results.
+Landing page concept for TechWave. This is a demonstration project, not a real commercial product. The old static mockup's prices and invented customer claims were dropped; the page now presents the concept without fake results.
 
 ## Local development
 
@@ -9,11 +9,19 @@ npm install
 npm run dev
 ```
 
-## Firebase demo connection
+## Project structure
 
-The app uses the supplied Firebase project `techwave-demo-cc` for Analytics and Firestore. The contact form writes demo requests to the `demoRequests` collection after anonymous Firebase sign-in. No real customer data should be submitted.
+- `src/components` — page sections and shared UI pieces
+- `src/components/reactbits` — vendored Aurora and BlurText components
+- `src/lib/motion.ts` — shared easing and viewport settings for scroll animations
+- `src/firebase.ts` — lazy-loaded Firebase Auth + Firestore for the demo form
+- `src/styles.css` — the single stylesheet for the whole page
 
-Enable **Anonymous** under Firebase Authentication → Sign-in method and create a Cloud Firestore database in the Firebase console. Then publish `firestore.rules` from the Firebase console or with Firebase CLI. The app reports a generic send error if these services or permissions are unavailable.
+## Demo form and Firebase
+
+The contact form writes demo requests to the `demoRequests` collection in the `techwave-demo-cc` Firebase project after anonymous sign-in. No real customer data should be sent through it.
+
+Before the form can save anything, enable **Anonymous** under Firebase Authentication → Sign-in method, create a Cloud Firestore database, and publish `firestore.rules`:
 
 ```sh
 npx firebase-tools login
@@ -21,12 +29,12 @@ npx firebase-tools use techwave-demo-cc
 npx firebase-tools deploy --only firestore:rules
 ```
 
-The Firebase web configuration is public client configuration. Firestore rules, not the web API key, control database access.
+If Auth, Firestore, or the rules are not ready, the form shows a generic error instead of the technical details.
 
 ## Analytics
 
-The app also includes `@vercel/analytics` (Web Analytics for Vercel). The `<Analytics />` component is rendered in `src/App.tsx`; page views are collected automatically once the site is deployed on Vercel with Web Analytics enabled in the project dashboard.
+Page views are collected by `@vercel/analytics` through the `<Analytics />` component in `src/App.tsx`. Data shows up in the Vercel project dashboard once Web Analytics is enabled there.
 
 ## Deployment
 
-The site is deployed on Vercel through its GitHub integration: pushes to `main` trigger a production build running `npm run build` and serving `dist`. GitHub Pages is no longer used.
+Vercel is connected to this GitHub repository. Pushes to `main` run `npm run build` and publish `dist`; there is no separate deploy workflow.
