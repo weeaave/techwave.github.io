@@ -4,9 +4,9 @@ Landing page concept for TechWave. This is a demonstration project, not a real c
 
 ## Preview
 
-<video src="assets/preview.mp4" controls muted playsinline preload="metadata" width="100%"></video>
+![TechWave demo preview](assets/preview.webp)
 
-If the player does not render in your viewer, open [`assets/preview.mp4`](assets/preview.mp4) directly.
+[Full-quality video preview (MP4, 6 s)](assets/preview.mp4)
 
 ## Local development
 
@@ -17,7 +17,8 @@ npm run dev
 
 ## Project structure
 
-- `assets/preview.mp4` — screen recording used in this README
+- `assets/preview.webp` — animated preview embedded in this README
+- `assets/preview.mp4` — full-quality source recording of the preview
 - `src/components` — page sections and shared UI pieces
 - `src/components/reactbits` — vendored Aurora and BlurText components
 - `src/hooks/useSmoothScroll.ts` — Lenis setup for inertial wheel scrolling and anchor links
